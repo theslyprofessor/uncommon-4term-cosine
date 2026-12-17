@@ -1,0 +1,451 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage[nopatch=footnote]{microtype}
+\usepackage[hidelinks]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\/\do\-}
+
+\newtheorem{mainthm}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\Span}{\operatorname{span}}
+
+\title{\textbf{Exact Toeplitz Tridiagonal Decomposition and Uniform Uncommonness of $a x_1 + b x_2 - a x_3 - b x_4 = 0$ over the Integers for All $1 < b/a < 2 + \sqrt{3}$}}
+\author{Nakul Tiruviluamala\thanks{PhD Student in Computer Music, Department of Music, University of California, San Diego, La Jolla, CA; and Professor of Recording Arts and Technology, Southwestern College, Chula Vista, CA. Email: \texttt{ntiruviluamala@swccd.edu}. MSC 2020: 05D10, 11B75, 45C05, 47B35.}}
+\date{December 16, 2026}
+
+\begin{document}
+\sloppy
+\emergencystretch=2em
+\maketitle
+
+\begin{abstract}
+A linear equation $L(x_1, \dots, x_k) = 0$ is \emph{common over the integers} if the asymptotic fraction of monochromatic solutions in $\{1, \dots, n\}$ under any $2$-coloring is minimized by a uniformly random $2$-coloring. While Fox, Pham, and Zhao (2021) completely characterized common linear equations over $\mathbb{F}_p^n$, the integer interval $\{1, \dots, n\}$ exhibits markedly different behavior. Recently, Dong, Mani, Pham, and Tidor (\texttt{arXiv:2410.13758}) disproved a conjecture of Costello and Elvin by showing that $x_1 + 2 x_2 - x_3 - 2 x_4 = 0$ is uncommon over $\{1, \dots, n\}$, reducing uncommonness of $a x_1 + b x_2 - a x_3 - b x_4 = 0$ ($1 \le a < b$ coprime) to the failure of positive semidefiniteness of a symmetric piecewise-linear integral operator $H_{a, b}$ on $L^2([0, 1])$, and certifying $H_{1, 2} \not\succeq 0$ via a computer-found $13$-step function. They posed the problem of determining for which pairs $(a, b)$ the equation $a x_1 + b x_2 - a x_3 - b x_4 = 0$ is common, noting that proving uncommonness uniformly for small $b/a > 1$ appeared demanding.
+
+In this paper we resolve the uniform small-ratio regime completely by an exact elementary calculation. Setting $\rho := b/a > 1$ and $K_\rho := b H_{a, b}$, we prove that on the $b$-divisible cosine basis $e_p(u) := p \cos(2\pi p u)$ ($p \in b\Z_{>0}$), the integral operator $K_\rho$ obeys the exact Toeplitz tridiagonal identity
+\[
+  \pi^2 \langle e_p, K_\rho e_q \rangle \;=\; \frac{\rho + \rho^{-1}}{4}\,\delta_{p, q} \;+\; \frac{1}{2}\bigl(\delta_{q, \rho p} + \delta_{p, \rho q}\bigr)
+  \qquad (\forall\, p, q \in b\Z_{>0}).
+\]
+Consequently, for every pair of positive integers $1 \le a < b$ satisfying $1 < b/a < 2 + \sqrt{3} = 3.7320508\ldots$ (equivalently $a^2 + b^2 < 4 a b$), the explicit $(L + 1)$-term trigonometric polynomial $\phi_L(u) = \sum_{j=0}^L (-1)^j p_j \cos(2\pi p_j u)$ with $p_j = b a^{L-j} b^j$ and $L > \frac{a^2 + b^2}{4ab - a^2 - b^2}$ satisfies
+\[
+  \langle \phi_L, H_{a, b} \phi_L \rangle \;=\; \frac{(L + 1)(a^2 + b^2) - 4 L a b}{4\pi^2 a b^2} \;<\; 0,
+\]
+proving uniformly and without computer assistance that $a x_1 + b x_2 - a x_3 - b x_4 = 0$ is uncommon over $\{1, \dots, n\}$ for all $1 < b/a < 2 + \sqrt{3}$. For $(a, b) = (1, 2)$, the $3$-term polynomial $\phi_2(u) = 2\cos(4\pi u) - 4\cos(8\pi u) + 8\cos(16\pi u)$ gives $\langle \phi_2, H_{1, 2}\phi_2 \rangle = -\frac{1}{16\pi^2} < 0$. We also prove that $H_{a, b}$ exhibits a sharp spectral phase transition on $\cV_b := \overline{\Span}\{\cos(2\pi p u) : b \mid p\}$ at $\rho^* = 2 + \sqrt{3}$ (strictly positive on $\cV_b \setminus \{0\}$ whenever $b/a > 2 + \sqrt{3}$) and is strictly positive on the entire odd subspace $L^2_{\mathrm{odd}}([0, 1])$ for all $1 \le a < b$. All algebraic identities, direct finite-$n$ integer matrix witnesses, and seven planted-error negative controls are independently certified in $0.07\text{ s}$ by a zero-float Python script (\texttt{anc/certify\_wave108c.py}).
+\end{abstract}
+
+% =============================================================================
+\section{Introduction and Main Results}\label{sec:intro}
+% =============================================================================
+
+For a homogeneous linear equation $L(x_1, \dots, x_k) = a_1 x_1 + \dots + a_k x_k = 0$ with nonzero integer coefficients $a_1, \dots, a_k \in \Z \setminus \{0\}$, let $T_L(1; n)$ denote the total number of solutions in $[n]^k := \{1, \dots, n\}^k$, and for any $2$-coloring $\chi : [n] \to \{0, 1\}$, let $M_L(\chi; n)$ denote the number of monochromatic solutions in $[n]^k$. Under a uniformly random $2$-coloring of $[n]$, the expected fraction of monochromatic solutions is $2^{1-k} + o(1)$ (assuming $T_L(1; n) = \Theta(n^{k-1})$). Following Saad--Wolf~\cite{SW17}, Fox--Pham--Zhao~\cite{FPZ21}, Costello--Elvin~\cite{CE23}, and Dong--Mani--Pham--Tidor~\cite{DMPT24}, we say that $L = 0$ is \emph{common over the integers} if
+\[
+  \liminf_{n \to \infty} \min_{\chi : [n] \to \{0, 1\}} \frac{M_L(\chi; n)}{T_L(1; n)} \;\ge\; 2^{1 - k},
+\]
+and \emph{uncommon over the integers} otherwise.
+
+Over finite-field vector spaces $\mathbb{F}_p^n$, Fox, Pham, and Zhao~\cite{FPZ21} completely classified common linear equations: an equation of odd length $k$ is always common, while an equation of even length $k$ is common if and only if its coefficients can be partitioned into pairs summing to zero. Over the integer interval $[n]$, however, boundary effects break translation invariance and dramatically alter the classification. For $k = 3$, Robertson--Zeilberger~\cite{RZ98} (and independently Schoen~\cite{Sch99} and Datskovsky~\cite{Dat03}) proved that Schur triples $x_1 + x_2 - x_3 = 0$ are uncommon (with minimum fraction $2/11 < 1/4$), Parrilo--Robertson--Saracino~\cite{PRS08} proved that $3$-term arithmetic progressions $x_1 - 2 x_2 + x_3 = 0$ are uncommon, and Costello--Elvin~\cite{CE23} proved that every $3$-term linear equation is uncommon over $[n]$.
+
+For even $k$, reducing from $\mathbb{F}_p$ via periodic colorings (\cite[Lemma~2.1]{CE23}; see also~\cite{FPZ21,DMPT24}) shows that any even-length equation whose coefficients do not partition into zero-sum pairs is uncommon over $[n]$. Costello and Elvin~\cite[Appendix~A and Conjecture~4.1]{CE23} proved that $x_1 + \dots + x_{k/2} - x_{k/2+1} - \dots - x_k = 0$ is common over $[n]$ and conjectured that an equation is common over $[n]$ if and only if $k$ is even and its coefficients partition into zero-sum pairs.
+
+In~\cite{DMPT24}, Dong, Mani, Pham, and Tidor disproved Costello and Elvin's conjecture by proving that $x_1 + 2 x_2 - x_3 - 2 x_4 = 0$ is uncommon over $[n]$. Specifically, for coprime integers $1 \le a < b$, they established the following reduction to an explicit integral operator on $L^2([0, 1])$. Define the auxiliary piecewise-linear functions $\alpha_{a, b}, \beta : \R \to \R_{\ge 0}$ by
+\begin{equation}\label{eq:alpha-beta}
+  \alpha_{a, b}(x) \;:=\; \begin{cases}
+    \dfrac{x}{ab} & \text{if } 0 \le x \le a, \\[4pt]
+    \dfrac{1}{b} & \text{if } a \le x \le b, \\[4pt]
+    \dfrac{a + b - x}{ab} & \text{if } b \le x \le a + b, \\[4pt]
+    0 & \text{otherwise},
+  \end{cases}
+  \qquad
+  \beta(x) \;:=\; \max\{0,\; 1 - |x|\},
+\end{equation}
+and the symmetric Hilbert--Schmidt kernel $H_{a, b} : [0, 1]^2 \to \R_{\ge 0}$ by
+\begin{equation}\label{eq:Hab-def}
+\begin{aligned}
+  H_{a, b}(u, v) \;:=\;& \alpha_{a, b}(a u + b v) + \alpha_{a, b}(a v + b u)
+  + \alpha_{a, b}\bigl(a(1 - v) + b u\bigr) + \alpha_{a, b}\bigl(a(1 - u) + b v\bigr) \\
+  &+ b^{-1}\beta\!\left(\frac{a(u - v)}{b}\right) + a^{-1}\beta\!\left(\frac{b(u - v)}{a}\right).
+\end{aligned}
+\end{equation}
+We write $\langle \phi, H_{a, b}\psi \rangle := \iint_{[0,1]^2} H_{a, b}(u, v)\phi(u)\psi(v)\,du\,dv$ for real-valued $\phi, \psi \in L^2([0, 1])$.
+
+\begin{proposition}[Dong--Mani--Pham--Tidor~{\cite[Corollary~3.2 and Proposition~3.3]{DMPT24}}]\label{prop:dmpt}
+Let $1 \le a < b$ be coprime integers. If there exists $\phi \in L^2([0, 1])$ such that $\langle \phi, H_{a, b}\phi \rangle < 0$, then the equation $a x_1 + b x_2 - a x_3 - b x_4 = 0$ is uncommon over the integers.
+\end{proposition}
+
+In~\cite{DMPT24}, the authors certified $\langle \phi, H_{1, 2}\phi \rangle = -\frac{120959}{1600000} < 0$ using a computer-found $13$-step function $\phi$, and asked~\cite[Section~4]{DMPT24} for which pairs $(a, b)$ the equation $a x_1 + b x_2 - a x_3 - b x_4 = 0$ is common over $[n]$, remarking that numerical evidence suggested non-PSD behavior for small $b/a$ and PSD behavior for large $b/a$, while proving non-PSD uniformly for small $b/a$ seemed demanding.
+
+\subsection{Main Results}
+
+Observe first that rescaling $H_{a, b}$ by the positive constant $b$ eliminates $a$ and $b$ individually in favor of the single real ratio $\rho := b/a > 1$. Define the trapezoidal kernel $T_\rho : \R \to \R_{\ge 0}$ by
+\begin{equation}\label{eq:Trho-def}
+  T_\rho(x) \;:=\; b\,\alpha_{a, b}(a x) \;=\; \begin{cases}
+    x & \text{if } 0 \le x \le 1, \\
+    1 & \text{if } 1 \le x \le \rho, \\
+    1 + \rho - x & \text{if } \rho \le x \le 1 + \rho, \\
+    0 & \text{otherwise},
+  \end{cases}
+\end{equation}
+and set $K_\rho(u, v) := b\, H_{a, b}(u, v)$. Directly from~\eqref{eq:alpha-beta}--\eqref{eq:Trho-def},
+\begin{equation}\label{eq:Krho-def}
+\begin{aligned}
+  K_\rho(u, v) \;=\;& T_\rho(u + \rho v) + T_\rho(v + \rho u)
+  + T_\rho(1 - v + \rho u) + T_\rho(1 - u + \rho v) \\
+  &+ \beta\!\left(\frac{u - v}{\rho}\right) + \rho\,\beta\bigl(\rho(u - v)\bigr).
+\end{aligned}
+\end{equation}
+
+Our first theorem reveals that $K_\rho$ acts as an exact Toeplitz tridiagonal operator on the $b$-divisible cosine basis.
+
+\begin{mainthm}[Exact Toeplitz Tridiagonal Decomposition on $b$-Divisible Cosines]\label{thm:1}
+Let $1 \le a < b$ be coprime integers, set $\rho := b/a > 1$, and for each positive integer $p \in b\Z_{>0}$ define $e_p(u) := p\cos(2\pi p u)$ on $[0, 1]$. Then for every pair $p, q \in b\Z_{>0}$,
+\begin{equation}\label{eq:toeplitz-exact}
+  \pi^2 \langle e_p, K_\rho e_q \rangle \;=\; \frac{\rho + \rho^{-1}}{4}\,\delta_{p, q}
+  \;+\; \frac{1}{2}\bigl(\delta_{q, \rho p} + \delta_{p, \rho q}\bigr),
+\end{equation}
+where $\delta_{x, y} = 1$ if $x = y$ and $0$ otherwise.
+\end{mainthm}
+
+Evaluating~\eqref{eq:toeplitz-exact} along any geometric frequency chain $p_j = b a^{L - j} b^j$ ($j = 0, \dots, L$) immediately resolves the uniform small-ratio regime of~\cite[Section~4]{DMPT24} up to the exact irrational threshold $\rho^* = 2 + \sqrt{3}$.
+
+\begin{mainthm}[Uniform Uncommonness for All $1 < b/a < 2 + \sqrt{3}$]\label{thm:2}
+Let $1 \le a < b$ be positive integers satisfying $a^2 + b^2 < 4 a b$, equivalently
+\[
+  1 \;<\; \frac{b}{a} \;<\; 2 + \sqrt{3} \;=\; 3.7320508\ldots.
+\]
+Then the four-term linear equation $a x_1 + b x_2 - a x_3 - b x_4 = 0$ is uncommon over the integers $\{1, \dots, n\}$. Explicitly, assuming without loss of generality that $\gcd(a, b) = 1$:
+\begin{enumerate}
+  \item[\textnormal{(a)}] \textnormal{(Elementary $\pm 1$-Weighted Witness).} For every integer $L > \frac{a^2 + b^2}{4ab - a^2 - b^2}$, the $(L + 1)$-term trigonometric polynomial
+  \begin{equation}\label{eq:phiL-def}
+    \phi_L(u) \;:=\; \sum_{j=0}^{L} (-1)^j p_j \cos(2\pi p_j u),
+    \qquad p_j \;:=\; b a^{L - j} b^j,
+  \end{equation}
+  satisfies the exact closed-form identity
+  \begin{equation}\label{eq:phiL-val}
+    \langle \phi_L, H_{a, b}\phi_L \rangle \;=\; \frac{(L + 1)(a^2 + b^2) - 4 L a b}{4\pi^2 a b^2} \;<\; 0.
+  \end{equation}
+  In particular, for $(a, b) = (1, 2)$, taking $L = 2$ gives $\phi_2(u) = 2\cos(4\pi u) - 4\cos(8\pi u) + 8\cos(16\pi u)$ with $\langle \phi_2, H_{1, 2}\phi_2 \rangle = -\frac{1}{16\pi^2} < 0$.
+  \item[\textnormal{(b)}] \textnormal{(Optimal Sine-Weighted Chain).} Taking $w_j := (-1)^j \sin\!\left(\frac{(j+1)\pi}{L+2}\right)$ in $\psi_L(u) := \sum_{j=0}^L w_j p_j \cos(2\pi p_j u)$ gives
+  \[
+    \langle \psi_L, H_{a, b}\psi_L \rangle \;=\; \frac{L + 2}{2\pi^2 b}\left(\frac{\rho + \rho^{-1}}{4} - \cos\!\left(\frac{\pi}{L + 2}\right)\right),
+  \]
+  which is strictly negative for every $L > \frac{\pi}{\arccos((\rho + \rho^{-1})/4)} - 2$. In particular, a $3$-term cosine ($L = 2$) suffices for every $1 < b/a < 1 + \sqrt{2} = 2.414213\ldots$, and a $5$-term cosine ($L = 4$) suffices for $(a, b) = (1, 3)$.
+\end{enumerate}
+\end{mainthm}
+
+Our third and fourth theorems explain the structural behavior of $H_{a, b}$ on the $b$-divisible cosine subspace and on the odd subspace, showing that $\rho^* = 2 + \sqrt{3}$ is the exact spectral threshold on $\cV_b$ and explaining why negative eigenfunctions must have a nonzero even component around $u = 1/2$.
+
+\begin{mainthm}[Exact Spectral Phase Transition on $\cV_b$ at $\rho^* = 2 + \sqrt{3}$]\label{thm:3}
+Let $1 \le a < b$ be coprime integers with $\rho := b/a > 1$, and let $\cV_b := \overline{\Span}\{\cos(2\pi p u) : p \in b\Z_{>0}\} \subset L^2([0, 1])$. Then:
+\begin{enumerate}
+  \item[\textnormal{(a)}] If $1 < \rho < 2 + \sqrt{3}$, then $H_{a, b}|_{\cV_b}$ is strictly indefinite (admitting $\phi \in \cV_b$ with $\langle \phi, H_{a, b}\phi \rangle < 0$).
+  \item[\textnormal{(b)}] If $\rho > 2 + \sqrt{3}$ (equivalently $a^2 + b^2 > 4 a b$; note $\rho = 2 + \sqrt{3}$ is impossible for rational $\rho$), then for every nonzero $\phi = \sum_{p \in b\Z_{>0}} c_p \cos(2\pi p u) \in \cV_b$,
+  \begin{equation}\label{eq:Vb-pos}
+    \langle \phi, H_{a, b}\phi \rangle \;\ge\; \frac{1}{\pi^2 b}\left(\frac{\rho + \rho^{-1}}{4} - 1\right)\sum_{p \in b\Z_{>0}} \frac{c_p^2}{p^2} \;>\; 0.
+  \end{equation}
+\end{enumerate}
+\end{mainthm}
+
+\begin{mainthm}[Strict Positivity on the Odd Subspace]\label{thm:4}
+Let $1 \le a < b$ be coprime integers with $\rho := b/a > 1$, and let $L^2_{\mathrm{odd}}([0, 1]) := \{\phi \in L^2([0, 1]) : \phi(1 - u) = -\phi(u) \text{ a.e.}\}$. Then for every nonzero $\phi \in L^2_{\mathrm{odd}}([0, 1])$ (extended by $0$ outside $[0, 1]$),
+\begin{equation}\label{eq:odd-pos}
+  \langle \phi, H_{a, b}\phi \rangle \;=\; \frac{1}{b}\int_{\R} \Bigl(\rho\,\sinc^2(\rho\xi) + \sinc^2(\xi/\rho)\Bigr)|\widehat{\phi}(\xi)|^2\,d\xi \;>\; 0,
+\end{equation}
+where $\sinc(t) := \frac{\sin(\pi t)}{\pi t}$ (with $\sinc(0) := 1$) and $\widehat{\phi}(\xi) := \int_0^1 \phi(u) e^{-2\pi i \xi u}\,du$. Consequently, every $\phi \in L^2([0, 1])$ satisfying $\langle \phi, H_{a, b}\phi \rangle \le 0$ ($\phi \ne 0$) has a nonzero even component $\phi_{\mathrm{even}}(u) := \frac{1}{2}(\phi(u) + \phi(1 - u))$.
+\end{mainthm}
+
+\begin{remark}[Why Discretized Matrices Miss $\rho \in (2.5, 2 + \sqrt{3})$]
+Table~\ref{tab:chains} illustrates why finite matrix discretizations of $H_{a, b}$ can appear positive semidefinite even well below $2 + \sqrt{3}$: for $(a, b) = (1, 3)$ ($\rho = 3$), the shortest cosine chain in Theorem~\ref{thm:2}(b) has $L = 4$ with top frequency $p_4 = 3^5 = 243$, requiring discretization grid $N \gg 500$ just to avoid aliasing; for $(a, b) = (3, 11)$ ($\rho = 3.6667$), the minimal $\pm 1$ chain has $L = 66$ (with top frequency $11^{67}$).
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\caption{Exact minimal chain lengths $L$ in Theorem~\ref{thm:2}(a) ($\pm 1$ weights) and Theorem~\ref{thm:2}(b) (sine weights) for representative coprime pairs $(a, b)$ with $1 < b/a < 2 + \sqrt{3}$.}
+\label{tab:chains}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$(a, b)$ & Ratio $\rho = b/a$ & $(\rho + \rho^{-1})/4$ & $L_{\min}$ (Thm.~\ref{thm:2}(a)) & $\pi^2\langle \phi_L, K_\rho \phi_L\rangle$ & $L_{\min}$ (Thm.~\ref{thm:2}(b)) \\
+\midrule
+$(4, 5)$ & $1.2500$ & $41/80 = 0.5125$ & $2$ & $-37/80$ & $2$ \\
+$(3, 4)$ & $1.3333$ & $25/48 = 0.5208$ & $2$ & $-7/16$ & $2$ \\
+$(2, 3)$ & $1.5000$ & $13/24 = 0.5417$ & $2$ & $-3/8$ & $2$ \\
+$(1, 2)$ & $2.0000$ & $5/8 = 0.6250$ & $2$ & $-1/8$ & $2$ \\
+$(2, 5)$ & $2.5000$ & $29/40 = 0.7250$ & $3$ & $-1/10$ & $3$ \\
+$(1, 3)$ & $3.0000$ & $5/6 = 0.8333$ & $6$ & $-1/6$ & $4$ \\
+$(3, 10)$ & $3.3333$ & $109/120 = 0.9083$ & $10$ & $-1/120$ & $6$ \\
+$(2, 7)$ & $3.5000$ & $53/56 = 0.9464$ & $18$ & $-1/56$ & $8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\section{Proof of Theorem~\ref{thm:1}: Exact Integral Evaluation}\label{sec:thm1}
+% =============================================================================
+
+Fix coprime integers $1 \le a < b$, set $\rho := b/a > 1$, and let $p, q \in b\Z_{>0}$. Note that $p/\rho = a(p/b) \in \Z_{>0}$ and $q/\rho = a(q/b) \in \Z_{>0}$ are both positive integers. Writing $c_p(u) := \cos(2\pi p u)$ (so $e_p = p c_p$), we evaluate the three pieces of~\eqref{eq:Krho-def} separately:
+\[
+  I_1(p, q) \;:=\; \iint_{[0,1]^2} \beta\!\left(\frac{u - v}{\rho}\right) c_p(u) c_q(v)\,du\,dv,
+\]
+\[
+  I_2(p, q) \;:=\; \iint_{[0,1]^2} \rho\,\beta\bigl(\rho(u - v)\bigr) c_p(u) c_q(v)\,du\,dv,
+\]
+\[
+  J(p, q) \;:=\; \iint_{[0,1]^2} \Bigl(T_\rho(u + \rho v) + T_\rho(1 - u + \rho v)\Bigr) c_p(u) c_q(v)\,du\,dv.
+\]
+By symmetry of $K_\rho(u, v)$,
+\begin{equation}\label{eq:K-split}
+  \langle c_p, K_\rho c_q \rangle \;=\; I_1(p, q) + I_2(p, q) + J(p, q) + J(q, p).
+\end{equation}
+
+\begin{lemma}[Wide Tent Piece $I_1$]\label{lem:I1}
+For every real $\rho \ge 1$ and all positive integers $p, q \ge 1$,
+\[
+  I_1(p, q) \;=\; \frac{1}{4\pi^2 \rho p^2}\,\delta_{p, q}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $|u - v| \le 1 \le \rho$ on $[0, 1]^2$, we have $\beta((u - v)/\rho) = 1 - |u - v|/\rho$ everywhere on $[0, 1]^2$. For any $u \in [0, 1]$ and integer $q \ge 1$, splitting at $v = u$ and integrating by parts twice gives
+\begin{align*}
+  \int_0^1 |u - v|\cos(2\pi q v)\,dv
+  &\;=\; \int_0^u (u - v)\cos(2\pi q v)\,dv + \int_u^1 (v - u)\cos(2\pi q v)\,dv \\
+  &\;=\; \left[\frac{(u - v)\sin(2\pi q v)}{2\pi q} - \frac{\cos(2\pi q v)}{4\pi^2 q^2}\right]_0^u
+       + \left[\frac{(v - u)\sin(2\pi q v)}{2\pi q} + \frac{\cos(2\pi q v)}{4\pi^2 q^2}\right]_u^1 \\
+  &\;=\; \frac{1 - \cos(2\pi q u)}{2\pi^2 q^2}.
+\end{align*}
+Because $\int_0^1 \cos(2\pi p u)\,du = 0$ and $\int_0^1 \cos(2\pi p u)\cos(2\pi q u)\,du = \frac{1}{2}\delta_{p, q}$,
+\[
+  I_1(p, q) \;=\; \int_0^1 \left(0 - \frac{1 - \cos(2\pi q u)}{2\pi^2 \rho q^2}\right)\cos(2\pi p u)\,du
+  \;=\; \frac{1}{4\pi^2 \rho p^2}\,\delta_{p, q}. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Narrow Tent Piece $I_2$]\label{lem:I2}
+Let $\rho = b/a > 1$ and let $p, q \in b\Z_{>0}$ (so $p/\rho, q/\rho \in \Z_{>0}$). Define $h_q(u) := \int_0^1 \rho\,\beta(\rho(u - v))\cos(2\pi q v)\,dv$ for $u \in [0, 1]$. Then for every $u \in [0, 1]$ (whether $1 < \rho < 2$ or $\rho \ge 2$),
+\begin{equation}\label{eq:hq-exact}
+  h_q(u) \;=\; \frac{\rho^2}{4\pi^2 q^2}\bigl(\cos(2\pi q u) - 1\bigr)\Bigl(\one_{[0, 1/\rho]}(u) + \one_{[1 - 1/\rho, 1]}(u)\Bigr),
+\end{equation}
+and consequently
+\[
+  I_2(p, q) \;=\; \frac{\rho}{4\pi^2 p^2}\,\delta_{p, q}.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $\ell := 1/\rho \in (0, 1)$, so $q\ell \in \Z_{>0}$ and $p\ell \in \Z_{>0}$. For any $u \in [0, 1]$, the support of $v \mapsto \beta(\rho(u - v))$ inside $[0, 1]$ is $[\max(0, u - \ell),\, \min(1, u + \ell)]$. We check all three possible boundary configurations of $u \in [0, 1]$:
+\begin{enumerate}
+  \item \emph{Both endpoints interior ($u - \ell \ge 0$ and $u + \ell \le 1$, occurring when $\rho \ge 2$ and $u \in [\ell, 1 - \ell]$):} Substituting $v = u + t\ell$ ($t \in [-1, 1]$) gives
+  \[
+    h_q(u) \;=\; \int_{-1}^1 (1 - |t|)\cos(2\pi q u + 2\pi q\ell t)\,dt \;=\; \cos(2\pi q u)\,\sinc^2(q\ell) \;=\; 0,
+  \]
+  since $q\ell \in \Z_{>0}$. On $(\ell, 1 - \ell)$, $\one_{[0,\ell]}(u) + \one_{[1-\ell, 1]}(u) = 0$ (and at $u = \ell$ or $u = 1 - \ell$, $\cos(2\pi q u) - 1 = 0$), matching~\eqref{eq:hq-exact}.
+  \item \emph{Both endpoints clipped ($u - \ell \le 0$ and $u + \ell \ge 1$, occurring when $1 < \rho < 2$ and $u \in [1 - \ell, \ell]$):} Here $|u - v| \le \ell$ for all $v \in [0, 1]$, so $\beta(\rho(u - v)) = 1 - \rho|u - v|$ on all of $[0, 1]$. Using $\int_0^1 \cos(2\pi q v)\,dv = 0$ and the identity from Lemma~\ref{lem:I1},
+  \[
+    h_q(u) \;=\; -\rho^2 \int_0^1 |u - v|\cos(2\pi q v)\,dv \;=\; \frac{\rho^2}{2\pi^2 q^2}\bigl(\cos(2\pi q u) - 1\bigr).
+  \]
+  Since $\one_{[0,\ell]}(u) + \one_{[1-\ell, 1]}(u) = 2$ on $[1 - \ell, \ell]$, this matches~\eqref{eq:hq-exact} identically.
+  \item \emph{Exactly one endpoint clipped:} Suppose $u \in [0, \ell]$ with $u + \ell \le 1$ (the symmetric case $u \in [1 - \ell, 1]$ with $u - \ell \ge 0$ follows by $u \mapsto 1 - u$, which preserves $\cos(2\pi q u)$). Then
+  \[
+    h_q(u) \;=\; \int_0^u \rho(1 - \rho u + \rho v)\cos(2\pi q v)\,dv + \int_u^{u + \ell} \rho(1 + \rho u - \rho v)\cos(2\pi q v)\,dv.
+  \]
+  Differentiating with respect to $u$ (the boundary terms at $v = u$ cancel and the integrand vanishes at $v = u + \ell$) yields
+  \[
+    h_q'(u) \;=\; -\rho^2 \int_0^u \cos(2\pi q v)\,dv + \rho^2 \int_u^{u + \ell} \cos(2\pi q v)\,dv
+    \;=\; \frac{\rho^2}{2\pi q}\bigl(-2\sin(2\pi q u) + \sin(2\pi q(u + \ell))\bigr)
+    \;=\; -\frac{\rho^2}{2\pi q}\sin(2\pi q u),
+  \]
+  where the last equality uses $\sin(2\pi q(u + \ell)) = \sin(2\pi q u)$ because $q\ell \in \Z$. Evaluating at $u = \ell$ (when $\rho \ge 2$, $h_q(\ell) = 0$ by Case~1; when $1 < \rho < 2$, $u = 1 - \ell$ has $h_q(1 - \ell) = \frac{\rho^2}{2\pi^2 q^2}(\cos(2\pi q(1 - \ell)) - 1) = 0$ by Case~2 since $q(1 - \ell) \in \Z$) gives $h_q(u) = \frac{\rho^2}{4\pi^2 q^2}(\cos(2\pi q u) - 1)$ on $[0, \min(\ell, 1 - \ell)]$, matching~\eqref{eq:hq-exact}.
+\end{enumerate}
+Having established~\eqref{eq:hq-exact} for every $u \in [0, 1]$, we integrate against $\cos(2\pi p u)$:
+\[
+  I_2(p, q) \;=\; \frac{\rho^2}{4\pi^2 q^2}\left(\int_0^\ell + \int_{1-\ell}^1\right)\bigl(\cos(2\pi q u) - 1\bigr)\cos(2\pi p u)\,du.
+\]
+Because $p\ell, q\ell \in \Z_{>0}$, both $\cos(2\pi p u)$ and $\cos(2\pi q u)$ complete an exact integer number of periods on $[0, \ell]$ (and on $[1 - \ell, 1]$ by $u \mapsto 1 - u$), so $\int_0^\ell \cos(2\pi p u)\,du = 0$ and $\int_0^\ell \cos(2\pi p u)\cos(2\pi q u)\,du = \frac{\ell}{2}\delta_{p, q} = \frac{1}{2\rho}\delta_{p, q}$. Summing the two integrals yields $I_2(p, q) = 2 \cdot \frac{\rho^2}{4\pi^2 q^2} \cdot \frac{1}{2\rho}\delta_{p, q} = \frac{\rho}{4\pi^2 p^2}\delta_{p, q}$.
+\end{proof}
+
+\begin{lemma}[Cross Trapezoid Piece $J$]\label{lem:J}
+Let $\rho = b/a > 1$ and let $p, q \in b\Z_{>0}$. Then
+\[
+  J(p, q) \;=\; \frac{1}{2\pi^2 p q}\,\delta_{q, \rho p}.
+\]
+\end{lemma}
+
+\begin{proof}
+For $u \in [0, 1]$, put $g_q(u) := \int_0^1 T_\rho(u + \rho v)\cos(2\pi q v)\,dv$. By~\eqref{eq:Trho-def}, the breakpoints of $v \mapsto T_\rho(u + \rho v)$ on $[0, 1]$ are $v_1(u) := \frac{1 - u}{\rho}$ and $v_2(u) := 1 - \frac{u}{\rho}$. Since $\rho > 1$ and $u \in [0, 1]$, we have $0 \le v_1(u) < v_2(u) \le 1$ (because $v_2(u) - v_1(u) = 1 - 1/\rho > 0$). Thus
+\[
+  g_q(u) \;=\; \int_0^{v_1(u)} (u + \rho v)\cos(2\pi q v)\,dv
+  + \int_{v_1(u)}^{v_2(u)} \cos(2\pi q v)\,dv
+  + \int_{v_2(u)}^1 (1 + \rho - u - \rho v)\cos(2\pi q v)\,dv.
+\]
+Because the integrand is continuous across $v = v_1(u)$ and $v = v_2(u)$, differentiating with respect to $u$ yields zero boundary terms and gives
+\[
+  g_q'(u) \;=\; \int_0^{v_1(u)} \cos(2\pi q v)\,dv - \int_{v_2(u)}^1 \cos(2\pi q v)\,dv
+  \;=\; \frac{\sin(2\pi q v_1(u)) + \sin(2\pi q v_2(u))}{2\pi q}.
+\]
+Since $q/\rho \in \Z_{>0}$ and $q \in \Z_{>0}$,
+\[
+  \sin\bigl(2\pi q v_1(u)\bigr) \;=\; \sin\!\left(2\pi \frac{q}{\rho} - 2\pi \frac{q}{\rho} u\right) \;=\; -\sin\!\left(2\pi \frac{q}{\rho} u\right),
+\]
+\[
+  \sin\bigl(2\pi q v_2(u)\bigr) \;=\; \sin\!\left(2\pi q - 2\pi \frac{q}{\rho} u\right) \;=\; -\sin\!\left(2\pi \frac{q}{\rho} u\right),
+\]
+so $g_q'(u) = -\frac{1}{\pi q}\sin\!\left(2\pi \frac{q}{\rho} u\right)$. Integrating in $u$ gives $g_q(u) = \frac{\rho}{2\pi^2 q^2}\cos\!\left(2\pi \frac{q}{\rho} u\right) + C_q$ for a constant $C_q$ independent of $u$. Since $q/\rho \in \Z$, we have $g_q(1 - u) = g_q(u)$, whence
+\[
+  J(p, q) \;=\; \int_0^1 \bigl(g_q(u) + g_q(1 - u)\bigr)\cos(2\pi p u)\,du
+  \;=\; \int_0^1 \left(\frac{\rho}{\pi^2 q^2}\cos\!\left(2\pi \frac{q}{\rho} u\right) + 2 C_q\right)\cos(2\pi p u)\,du.
+\]
+As $p \ge 1$ and $q/\rho \ge 1$ are positive integers, orthogonality on $[0, 1]$ yields $J(p, q) = \frac{\rho}{2\pi^2 q^2}\delta_{p, q/\rho} = \frac{1}{2\pi^2 p q}\delta_{q, \rho p}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:1}]
+Substitute Lemmas~\ref{lem:I1}, \ref{lem:I2}, and~\ref{lem:J} into~\eqref{eq:K-split} and multiply by $\pi^2 p q$:
+\[
+  \pi^2 \langle e_p, K_\rho e_q \rangle
+  \;=\; \pi^2 p q \left(\frac{\rho + \rho^{-1}}{4\pi^2 p^2}\,\delta_{p, q} + \frac{1}{2\pi^2 p q}\bigl(\delta_{q, \rho p} + \delta_{p, \rho q}\bigr)\right)
+  \;=\; \frac{\rho + \rho^{-1}}{4}\,\delta_{p, q} + \frac{1}{2}\bigl(\delta_{q, \rho p} + \delta_{p, \rho q}\bigr). \qedhere
+\]
+\end{proof}
+
+% =============================================================================
+\section{Proofs of Theorems~\ref{thm:2}, \ref{thm:3}, and~\ref{thm:4}}\label{sec:proofs}
+% =============================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:2}]
+Dividing the equation $a x_1 + b x_2 - a x_3 - b x_4 = 0$ by $\gcd(a, b)$ leaves the set of solutions in $[n]^4$ and the ratio $\rho = b/a$ unchanged, so we may assume $\gcd(a, b) = 1$. Since $1 \le a < b$, the condition $a^2 + b^2 < 4ab$ is equivalent to $\rho^2 - 4\rho + 1 < 0$, i.e., $1 < \rho < 2 + \sqrt{3}$, equivalently $\frac{\rho + \rho^{-1}}{4} < 1$.
+
+For any integer $L \ge 1$, set $p_j := b a^{L - j} b^j$ ($j = 0, 1, \dots, L$). Then each $p_j \in b\Z_{>0}$, the sequence is strictly increasing ($p_0 < p_1 < \dots < p_L$), and $p_{j+1} = \rho p_j$ for every $0 \le j < L$. Therefore, for any real weights $w_0, \dots, w_L$, Theorem~\ref{thm:1} gives the exact tridiagonal quadratic form for $\phi(u) := \sum_{j=0}^L w_j e_{p_j}(u)$:
+\begin{equation}\label{eq:tridiag-quad}
+  \pi^2 b\,\langle \phi, H_{a, b}\phi \rangle \;=\; \pi^2 \langle \phi, K_\rho \phi \rangle
+  \;=\; \frac{\rho + \rho^{-1}}{4}\sum_{j=0}^L w_j^2 \;+\; \sum_{j=0}^{L-1} w_j w_{j+1}.
+\end{equation}
+
+\medskip\noindent\textbf{Part (a).}
+Set $w_j := (-1)^j$. Then $\sum_{j=0}^L w_j^2 = L + 1$ and $\sum_{j=0}^{L-1} w_j w_{j+1} = -L$, so~\eqref{eq:tridiag-quad} becomes
+\[
+  \pi^2 b\,\langle \phi_L, H_{a, b}\phi_L \rangle
+  \;=\; (L + 1)\frac{a^2 + b^2}{4ab} - L
+  \;=\; \frac{(L + 1)(a^2 + b^2) - 4 L a b}{4ab}.
+\]
+Dividing by $\pi^2 b$ yields~\eqref{eq:phiL-val}, which is strictly negative whenever $L > \frac{a^2 + b^2}{4ab - a^2 - b^2}$. By Proposition~\ref{prop:dmpt}, $a x_1 + b x_2 - a x_3 - b x_4 = 0$ is uncommon over $\{1, \dots, n\}$.
+
+\medskip\noindent\textbf{Part (b).}
+Set $w_j := (-1)^j \sin\!\left(\frac{(j+1)\pi}{L+2}\right)$ for $0 \le j \le L$ (and $w_{-1} = w_{L+1} = 0$). Using the trigonometric identities $\sum_{j=0}^L \sin^2\!\left(\frac{(j+1)\pi}{L+2}\right) = \frac{L+2}{2}$ and
+\[
+  w_{j-1} + w_{j+1} \;=\; -(-1)^j\left(\sin\!\left(\frac{j\pi}{L+2}\right) + \sin\!\left(\frac{(j+2)\pi}{L+2}\right)\right)
+  \;=\; -2\cos\!\left(\frac{\pi}{L+2}\right) w_j
+  \qquad (0 \le j \le L),
+\]
+we obtain $\sum_{j=0}^{L-1} w_j w_{j+1} = \frac{1}{2}\sum_{j=0}^L w_j (w_{j-1} + w_{j+1}) = -\cos\!\left(\frac{\pi}{L+2}\right)\sum_{j=0}^L w_j^2$. Substituting into~\eqref{eq:tridiag-quad} gives
+\[
+  \pi^2 b\,\langle \psi_L, H_{a, b}\psi_L \rangle
+  \;=\; \frac{L + 2}{2}\left(\frac{\rho + \rho^{-1}}{4} - \cos\!\left(\frac{\pi}{L + 2}\right)\right).
+\]
+For $L = 2$, $\cos(\pi/4) = \frac{\sqrt{2}}{2}$, and $\frac{\rho + \rho^{-1}}{4} < \frac{\sqrt{2}}{2} \iff \rho^2 - 2\sqrt{2}\rho + 1 < 0 \iff 1 < \rho < \sqrt{2} + 1$. For $(a, b) = (1, 3)$ and $L = 4$, $\frac{\rho + \rho^{-1}}{4} = \frac{5}{6} < \frac{\sqrt{3}}{2} = \cos(\pi/6)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:3}]
+Part~(a) follows immediately from Theorem~\ref{thm:2}(a), since $\phi_L \in \cV_b$ satisfies $\langle \phi_L, H_{a, b}\phi_L \rangle < 0$.
+
+For part~(b), suppose $\rho > 2 + \sqrt{3}$, so $\gamma_\rho := \frac{\rho + \rho^{-1}}{4} - 1 > 0$. Let $\phi \in \cV_b \setminus \{0\}$. Since $\{\sqrt{2}\cos(2\pi p u) : p \in b\Z_{>0}\}$ is an orthonormal basis of $\cV_b$, we have the $L^2$-convergent expansion $\phi(u) = \sum_{p \in b\Z_{>0}} c_p \cos(2\pi p u)$ with $0 < \sum_{p \in b\Z_{>0}} c_p^2 = 2\|\phi\|_2^2 < \infty$. For any integer $M \ge 1$, let $\phi^{(M)}(u) := \sum_{p \in b\Z_{>0},\, p \le M} c_p \cos(2\pi p u) = \sum_{p \le M} (c_p/p)\, e_p(u)$. By Theorem~\ref{thm:1} and the inequality $x_p x_q \ge -\frac{1}{2}(x_p^2 + x_q^2)$ applied to every adjacent pair $(p, \rho p)$ with $p, \rho p \in b\Z_{>0}$ and $\rho p \le M$,
+\begin{align*}
+  \pi^2 b\,\langle \phi^{(M)}, H_{a, b}\phi^{(M)} \rangle
+  &\;=\; \frac{\rho + \rho^{-1}}{4}\sum_{\substack{b \mid p \\ p \le M}} \frac{c_p^2}{p^2}
+  + \sum_{\substack{b \mid p \\ \rho p \le M}} \frac{c_p}{p}\cdot\frac{c_{\rho p}}{\rho p} \\
+  &\;\ge\; \frac{\rho + \rho^{-1}}{4}\sum_{\substack{b \mid p \\ p \le M}} \frac{c_p^2}{p^2}
+  - \frac{1}{2}\sum_{\substack{b \mid p \\ \rho p \le M}} \left(\frac{c_p^2}{p^2} + \frac{c_{\rho p}^2}{(\rho p)^2}\right)
+  \;\ge\; \left(\frac{\rho + \rho^{-1}}{4} - 1\right)\sum_{\substack{b \mid p \\ p \le M}} \frac{c_p^2}{p^2},
+\end{align*}
+because each frequency $p$ appears at most once as the lower endpoint of $(p, \rho p)$ and at most once as the upper endpoint of $(p/\rho, p)$. Since $H_{a, b}$ is a bounded operator on $L^2([0, 1])$ and $\phi^{(M)} \to \phi$ in $L^2([0, 1])$, letting $M \to \infty$ establishes~\eqref{eq:Vb-pos}, which is strictly positive because $\gamma_\rho > 0$ and $\sum c_p^2/p^2 > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:4}]
+Let $\phi \in L^2_{\mathrm{odd}}([0, 1])$ be nonzero, so $\phi(1 - u) = -\phi(u)$ for almost every $u \in [0, 1]$. For every $v \in [0, 1]$, the function $u \mapsto T_\rho(u + \rho v) + T_\rho(1 - u + \rho v)$ is invariant under $u \mapsto 1 - u$, so its inner product with $\phi(u)$ over $[0, 1]$ vanishes identically. By symmetry, the same holds for $v \mapsto T_\rho(v + \rho u) + T_\rho(1 - v + \rho u)$. Hence~\eqref{eq:Krho-def} reduces to
+\[
+  b\,\langle \phi, H_{a, b}\phi \rangle \;=\; \iint_{[0,1]^2} \left(\beta\!\left(\frac{u - v}{\rho}\right) + \rho\,\beta\bigl(\rho(u - v)\bigr)\right)\phi(u)\phi(v)\,du\,dv.
+\]
+Extend $\phi$ by $0$ outside $[0, 1]$. Since $\beta = \one_{[-1/2, 1/2]} \ast \one_{[-1/2, 1/2]}$ has Fourier transform $\widehat{\beta}(\xi) = \int_\R \beta(x) e^{-2\pi i \xi x}\,dx = \sinc^2(\xi)$, scaling gives $\widehat{\beta(\cdot/\rho)}(\xi) = \rho\,\sinc^2(\rho\xi)$ and $\widehat{\rho\,\beta(\rho\cdot)}(\xi) = \sinc^2(\xi/\rho)$. By Plancherel's theorem,
+\[
+  b\,\langle \phi, H_{a, b}\phi \rangle \;=\; \int_\R \Bigl(\rho\,\sinc^2(\rho\xi) + \sinc^2(\xi/\rho)\Bigr)|\widehat{\phi}(\xi)|^2\,d\xi.
+\]
+Because the zeros of $\sinc$ are discrete, $\rho\,\sinc^2(\rho\xi) + \sinc^2(\xi/\rho) > 0$ for almost every $\xi \in \R$. Since $\phi \ne 0$ in $L^2([0, 1])$, Plancherel's theorem gives $\int_\R |\widehat{\phi}(\xi)|^2\,d\xi = \|\phi\|_2^2 > 0$, whence $\langle \phi, H_{a, b}\phi \rangle > 0$. The final assertion follows immediately: if $\phi_{\mathrm{even}} = 0$ a.e.\ then $\phi \in L^2_{\mathrm{odd}}([0, 1]) \setminus \{0\}$ gives $\langle \phi, H_{a, b}\phi \rangle > 0$.
+\end{proof}
+
+% =============================================================================
+\section{Zero-Float Verification and Direct Finite-\texorpdfstring{$n$}{n} Certification}\label{sec:cert}
+% =============================================================================
+
+Although Theorems~\ref{thm:1}--\ref{thm:4} are proved completely analytically with zero computer assistance, we provide a standalone Python~3 standard-library verifier (\texttt{anc/certify\_wave108c.py}, pure \texttt{int} and \texttt{fractions.Fraction}, $0$ AST floating-point violations under \texttt{ast-zero-float-check.py}, runtime $0.07\text{ s}$ under \texttt{python3 -W error}) that independently certifies:
+\begin{enumerate}
+  \item Exact rational brackets for $2 + \sqrt{3} \in (3.7320508, 3.7320509)$ and $1 + \sqrt{2} \in (2.4142135, 2.4142136)$, together with exact Toeplitz quadratic forms~\eqref{eq:phiL-val} across $12$ coprime pairs $(a, b)$ in $(1, 2 + \sqrt{3})$ (plus a rationalized $L = 4$ witness for $(1, 3)$ giving $-\frac{19}{192} < 0$).
+  \item Direct exact-integer evaluation of the finite-$n$ quadratic form $2 T_L(1)\xi_{a, b}(f) = \sum_{ax+by = ax'+by'} (f(x)f(y) + f(x)f(x') + f(x)f(y') + f(y)f(x') + f(y)f(y') + f(x')f(y'))$ of~\cite[Section~3]{DMPT24}, certifying strictly negative values on finite intervals directly from our trigonometric polynomials: $(a, b) = (1, 2)$ at $n = 64$ ($-783{,}533{,}888 < 0$) and $(a, b) = (2, 3)$ at $n = 432$ ($-600{,}193{,}794{,}816 < 0$).
+  \item Seven planted-error negative controls (NC1--NC7): verifying positivity for $(1, 4)$ and $(4, 15)$ ($\rho > 2 + \sqrt{3}$), too-short chain $L = 1$ at $(1, 2)$ ($+1/4 > 0$), non-alternating signs at $(1, 2)$ ($+31/8 > 0$), odd test vector on finite $m_{32}^{(1, 2)}$ ($> 0$), threshold negation $3733/1000$, and nonnegativity on the common equation $a = b = 1$.
+\end{enumerate}
+\begin{itemize}
+  \item \textbf{File:} \texttt{anc/certify\_wave108c.py}
+  \item \textbf{SHA-256:} {\small\texttt{d2cc98ea31e53172402fc098f094ae1f7e57c99fcd37cf2f4a52deefc99206b9}}
+  \item \textbf{Command:} \texttt{python3 -W error anc/certify\_wave108c.py}
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{CE23}
+K.~Costello and G.~Elvin,
+\emph{Every $3$-term equation is uncommon over the integers},
+preprint, \texttt{arXiv:2307.01898} (2023).
+
+\bibitem{Dat03}
+B.~A.~Datskovsky,
+\emph{On the number of monochromatic Schur triples},
+Adv.\ in Appl.\ Math.\ \textbf{31} (2003), no.~1, 193--198.
+
+\bibitem{DMPT24}
+D.~Dong, N.~Mani, H.~T.~Pham, and J.~Tidor,
+\emph{On monochromatic solutions to linear equations over the integers},
+preprint, \texttt{arXiv:2410.13758v2} (2024).
+
+\bibitem{FPZ21}
+J.~Fox, H.~T.~Pham, and Y.~Zhao,
+\emph{Common and Sidorenko linear equations},
+Q.\ J.\ Math.\ \textbf{72} (2021), no.~4, 1223--1234.
+
+\bibitem{PRS08}
+P.~A.~Parrilo, A.~Robertson, and D.~Saracino,
+\emph{On the asymptotic minimum number of monochromatic $3$-term arithmetic progressions},
+J.\ Combin.\ Theory Ser.\ A \textbf{115} (2008), no.~1, 185--192.
+
+\bibitem{RZ98}
+A.~Robertson and D.~Zeilberger,
+\emph{A $2$-coloring of $[1, N]$ can have $(1/22)N^2 + O(N)$ monochromatic Schur triples, but not less!},
+Electron.\ J.\ Combin.\ \textbf{5} (1998), Research Paper~19, 4~pp.
+
+\bibitem{SW17}
+A.~Saad and J.~Wolf,
+\emph{Ramsey multiplicity of linear patterns in certain finite abelian groups},
+Q.\ J.\ Math.\ \textbf{68} (2017), no.~1, 125--140.
+
+\bibitem{Sch99}
+T.~Schoen,
+\emph{The number of monochromatic Schur triples},
+European J.\ Combin.\ \textbf{20} (1999), no.~8, 855--866.
+
+\end{thebibliography}
+
+\end{document}
